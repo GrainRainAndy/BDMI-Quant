@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Data & Features
+data/
+*.csv
+*.npy
+*.parquet
+*.pkl
+
+# Models & Checkpoints
+checkpoints/
+*.pth
+*.ckpt
+# Ignore JSON models in root or checkpoints, but keep configs
+*.json
+!config/*.json
+!submission_631/*.json
+
+# Experiments (Run Artifacts)
+experiments/EXP-*/
+experiments/.experiment_id
+*.log
+
+# Generated Plots
+plots/
+
+# Submission Artifacts
+submission.zip
+
+# System Files
+.DS_Store
+Thumbs.db

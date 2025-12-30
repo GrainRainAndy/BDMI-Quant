@@ -1,0 +1,19 @@
+{
+    "horizon": 20,
+    "mode": "regression",
+    "save_dir": "checkpoints/XGB_Stacking",
+    "data_dir": "data",
+    "deep_features_dir": "data/deep_features",
+    "xgb_params": {
+        "max_depth": 8,
+        "eta": 0.1,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9,
+        "min_child_weight": 1,
+        "gamma": 0,
+        "reg_alpha": 0.1,
+        "reg_lambda": 5,
+        "tree_method": "hist",
+        "device": "cuda"
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "model": "deeplob",
+    "epochs": 1,
+    "batch_size": 256,
+    "lr": 1e-4,
+    "hidden_dim": 128,
+    "num_layers": 2,
+    "num_workers": 8,
+    "save_dir": "checkpoints/DeepLOB_Attn",
+    "data_dir": "data"
+}
