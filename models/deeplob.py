@@ -17,9 +17,10 @@ class TemporalAttention(nn.Module):
         return context
 
 class DeepLOB(nn.Module):
-    def __init__(self, input_dim=25, num_classes=3, use_attention=True, dropout=0.1):
+    def __init__(self, input_dim=25, num_classes=3, hidden_dim=64, num_layers=1, use_attention=True, dropout=0.1):
         super(DeepLOB, self).__init__()
         self.use_attention = use_attention
+        self.hidden_dim = hidden_dim
         
         # 适配版 DeepLOB: 
         # 我们不强行重塑为 (10, 2) 的图像，因为我们有额外的特征
@@ -63,15 +64,16 @@ class DeepLOB(nn.Module):
         
         # LSTM
         # 输入序列长度为 12，特征维度 64
-        self.lstm = nn.LSTM(input_size=64, hidden_size=64, num_layers=1, batch_first=True, dropout=dropout if dropout > 0 else 0)
+        # 增加 hidden_dim 和 num_layers 参数支持
+        self.lstm = nn.LSTM(input_size=64, hidden_size=hidden_dim, num_layers=num_layers, batch_first=True, dropout=dropout if dropout > 0 else 0)
         
         # Attention
         if self.use_attention:
-            self.attention = TemporalAttention(hidden_dim=64)
+            self.attention = TemporalAttention(hidden_dim=hidden_dim)
         
         # Output Heads (5个头)
         self.heads = nn.ModuleList([
-            nn.Linear(64, num_classes) for _ in range(5)
+            nn.Linear(hidden_dim, num_classes) for _ in range(5)
         ])
         
     def forward(self, x):
@@ -88,14 +90,14 @@ class DeepLOB(nn.Module):
         # LSTM 需要 (Batch, Length, Features)
         x = x.permute(0, 2, 1) # -> (Batch, 12, 64)
         
-        out, _ = self.lstm(x) # out: (Batch, 12, 64)
+        out, _ = self.lstm(x) # out: (Batch, 12, HiddenDim)
         
         if self.use_attention:
             # 使用 Attention 聚合所有时间步的信息
-            feature_vector = self.attention(out) # (Batch, 64)
+            feature_vector = self.attention(out) # (Batch, HiddenDim)
         else:
             # 取最后一个时间步
-            feature_vector = out[:, -1, :] # (Batch, 64)
+            feature_vector = out[:, -1, :] # (Batch, HiddenDim)
         
         # Heads
         outputs = []

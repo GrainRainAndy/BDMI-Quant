@@ -69,9 +69,12 @@ def run_pipeline(args):
         DEEP_CHECKPOINT_DIR = os.path.join(EXP_DIR, 'checkpoints', 'DeepLOB')
         DEEP_MODEL_PATH = os.path.join(DEEP_CHECKPOINT_DIR, 'best_model.pth')
     else:
-        # Use existing config path if skipping training
-        DEEP_CHECKPOINT_DIR = deep_config.get('save_dir', 'checkpoints/DeepLOB_Attn_Dropout')
-        DEEP_MODEL_PATH = os.path.join(DEEP_CHECKPOINT_DIR, 'best_model.pth')
+        if args.deep_model_path:
+            DEEP_MODEL_PATH = args.deep_model_path
+        else:
+            # Use existing config path if skipping training
+            DEEP_CHECKPOINT_DIR = deep_config.get('save_dir', 'checkpoints/DeepLOB_Attn_Dropout')
+            DEEP_MODEL_PATH = os.path.join(DEEP_CHECKPOINT_DIR, 'best_model.pth')
 
     # 2. Deep Features
     if not args.skip_extract:
@@ -120,7 +123,9 @@ def run_pipeline(args):
         extract_args = SimpleNamespace(
             data_dir=DATA_DIR,
             output_dir=DEEP_FEATURES_DIR,
-            model_path=DEEP_MODEL_PATH
+            model_path=DEEP_MODEL_PATH,
+            hidden_dim=deep_config.get('hidden_dim', 64),
+            num_layers=deep_config.get('num_layers', 1)
         )
         extract_features(extract_args)
     else:
@@ -170,6 +175,7 @@ def run_pipeline(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the full BDMI Quant training pipeline.")
     parser.add_argument('--data_dir', type=str, default='data', help='Path to data directory')
+    parser.add_argument('--deep_model_path', type=str, help='Path to pre-trained DeepLOB model (used when skipping training)')
     parser.add_argument('--skip_deep_train', action='store_true', help='Skip DeepLOB training')
     parser.add_argument('--skip_extract', action='store_true', help='Skip feature extraction')
     parser.add_argument('--skip_xgb', action='store_true', help='Skip XGBoost training')

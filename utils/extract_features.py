@@ -52,7 +52,11 @@ def extract_features(args):
     print(f"Loading model from {args.model_path}...")
     # Note: We need to ensure the model definition matches the checkpoint
     # The checkpoint has Attention and Dropout
-    model = DeepLOB(input_dim=25, use_attention=True, dropout=0.1)
+    # Use hidden_dim and num_layers from args if available, else default
+    hidden_dim = getattr(args, 'hidden_dim', 64)
+    num_layers = getattr(args, 'num_layers', 1)
+    
+    model = DeepLOB(input_dim=25, hidden_dim=hidden_dim, num_layers=num_layers, use_attention=True, dropout=0.1)
     model.load_state_dict(torch.load(args.model_path, map_location=device))
     model.to(device)
     model.eval()

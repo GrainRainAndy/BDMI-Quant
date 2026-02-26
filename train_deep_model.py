@@ -71,6 +71,10 @@ def train(args):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
     
+    # Enable CuDNN benchmark for faster training on fixed input sizes
+    if device.type == 'cuda':
+        torch.backends.cudnn.benchmark = True
+    
     # --- Data ---
     print("Loading datasets...")
     train_ds = LOBDataset(args.data_dir, split='train', window_size=100)
@@ -84,7 +88,7 @@ def train(args):
     if args.model == 'gru':
         model = GRUModel(input_dim=25, hidden_dim=args.hidden_dim, num_layers=args.num_layers)
     elif args.model == 'deeplob':
-        model = DeepLOB(input_dim=25)
+        model = DeepLOB(input_dim=25, hidden_dim=args.hidden_dim, num_layers=args.num_layers)
     else:
         raise ValueError(f"Unknown model: {args.model}")
         
@@ -97,7 +101,7 @@ def train(args):
     # --- Loss ---
     # Class weights: Down(0) and Up(2) are rare, Flat(1) is common.
     # Give more weight to 0 and 2.
-    weights = torch.tensor([2.0, 1.0, 2.0]).to(device)
+    weights = torch.tensor([5.0, 1.0, 5.0]).to(device)
     criterion = nn.CrossEntropyLoss(weight=weights)
     
     best_score = -float('inf')
